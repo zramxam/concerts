@@ -2,54 +2,66 @@
 <html lang="ru">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Админка: концерты</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <p>
-        Администратор: <b>{{.User.Login}}</b>
-        | <a href="/">На главную</a>
-        | <a href="/admin/artists">Артисты</a>
-        | <a href="/logout">Выйти</a>
-    </p>
+    <header class="topbar">
+        <div class="container">
+            <a class="brand" href="/admin/artists">Админка</a>
+            <nav>
+                <span class="user">{{.User.Login}}</span>
+                <a href="/admin/artists">Артисты</a>
+                <a href="/admin/concerts">Концерты</a>
+                <a href="/">На главную</a>
+                <a href="/logout">Выйти</a>
+            </nav>
+        </div>
+    </header>
 
-    <h1>Концерты</h1>
+    <main class="container content">
+        <h1>Концерты</h1>
 
-    <p><a href="/admin/concerts/new">+ Добавить концерт</a></p>
+        <div class="toolbar">
+            <a class="btn" href="/admin/concerts/new">+ Добавить концерт</a>
+        </div>
 
-    <table border="1" cellpadding="6">
-        <tr>
-            <th>ID</th>
-            <th>Название</th>
-            <th>Артист</th>
-            <th>Место</th>
-            <th>Дата</th>
-            <th>Действия</th>
-        </tr>
+        <div class="panel flush">
+            <div class="table-wrap">
+                <table class="table">
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Артист</th>
+                        <th>Место</th>
+                        <th>Дата</th>
+                        <th>Действия</th>
+                    </tr>
 
-        {{/* Одна строка таблицы на каждый концерт. Внутри range точка - это один концерт. */}}
-        {{range .Concerts}}
-        <tr>
-            <td>{{.ID}}</td>
-            <td>{{.Title}}</td>
-            <td>{{.ArtistName}}</td>
-            <td>{{.Venue}}</td>
-            <td>{{.Date}}</td>
-            <td>
-                <a href="/admin/concerts/{{.ID}}/edit">Изменить</a>
-
-                {{/* Удаление через форму, чтобы ушёл POST. Окно confirm спрашивает подтверждение. */}}
-                <form method="POST" action="/admin/concerts/{{.ID}}/delete"
-                      style="display: inline;"
-                      onsubmit="return confirm('Удалить концерт?')">
-                    <button type="submit">Удалить</button>
-                </form>
-            </td>
-        </tr>
-        {{else}}
-        <tr>
-            <td colspan="6">Концертов пока нет.</td>
-        </tr>
-        {{end}}
-    </table>
+                    {{range .Concerts}}
+                    <tr>
+                        <td>{{.ID}}</td>
+                        <td>{{.Title}}</td>
+                        <td>{{.ArtistName}}</td>
+                        <td>{{.Venue}}</td>
+                        <td>{{.Date}}</td>
+                        <td class="actions-cell">
+                            <a class="btn small" href="/admin/concerts/{{.ID}}/edit">Изменить</a>
+                            <form class="inline" method="POST" action="/admin/concerts/{{.ID}}/delete"
+                                  onsubmit="return confirm('Удалить концерт?')">
+                                <button class="btn danger small" type="submit">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="6" class="empty">Концертов пока нет.</td>
+                    </tr>
+                    {{end}}
+                </table>
+            </div>
+        </div>
+    </main>
 </body>
 </html>

@@ -2,51 +2,60 @@
 <html lang="ru">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Афиша концертов</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <p>
-    {{if .User}}
-        Вы вошли как <b>{{.User.Login}}</b> ({{.User.Role}})
-        | <a href="/my">Мои концерты</a>
-        {{if eq .User.Role "admin"}}| <a href="/admin/artists">Админка</a>{{end}}
-        | <a href="/logout">Выйти</a>
-    {{else}}
-        <a href="/login">Войти</a> | <a href="/register">Регистрация</a>
-    {{end}}
-    </p>
-
-    <h1>Афиша концертов</h1>
-
-    {{range .Concerts}}
-        <div>
-            <h2>{{.Title}}</h2>
-            <p>{{.ArtistName}} ({{.Genre}})</p>
-            <p>{{.Venue}}, {{.Date}}</p>
-
-            {{/* Внутри range точка - это концерт, поэтому данные верхнего уровня
-                 (User и Registered) берём через $, как в форме концерта. */}}
-            {{if $.User}}
-                {{/* index достаёт значение из map по ключу: это Registered[.ID].
-                     Если ключа нет, вернётся false, то есть "не записан". */}}
-                {{if index $.Registered .ID}}
-                    <p>Вы идёте на этот концерт.</p>
-                    <form method="POST" action="/concerts/{{.ID}}/leave">
-                        <input type="hidden" name="back" value="/">
-                        <button type="submit">Отменить запись</button>
-                    </form>
-                {{else}}
-                    <form method="POST" action="/concerts/{{.ID}}/join">
-                        <input type="hidden" name="back" value="/">
-                        <button type="submit">Иду</button>
-                    </form>
-                {{end}}
+    <header class="topbar">
+        <div class="container">
+            <a class="brand" href="/">Афиша концертов</a>
+            <nav>
+            {{if .User}}
+                <span class="user">{{.User.Login}} ({{.User.Role}})</span>
+                <a href="/my">Мои концерты</a>
+                {{if eq .User.Role "admin"}}<a href="/admin/artists">Админка</a>{{end}}
+                <a href="/logout">Выйти</a>
             {{else}}
-                <p><a href="/login">Войдите</a>, чтобы записаться.</p>
+                <a href="/login">Войти</a>
+                <a href="/register">Регистрация</a>
             {{end}}
+            </nav>
         </div>
-    {{else}}
-        <p>Концертов пока нет.</p>
-    {{end}}
+    </header>
+
+    <main class="container content">
+        <h1>Афиша</h1>
+
+        {{range .Concerts}}
+            <div class="panel">
+                <h2>{{.Title}}</h2>
+                <p class="meta">{{.ArtistName}} ({{.Genre}})</p>
+                <p>{{.Venue}}, {{.Date}}</p>
+
+                {{/* Внутри range точка - это концерт, поэтому данные верхнего уровня берём через $ */}}
+                {{if $.User}}
+                    <div class="actions">
+                    {{if index $.Registered .ID}}
+                        <span class="status">Вы идёте</span>
+                        <form class="inline" method="POST" action="/concerts/{{.ID}}/leave">
+                            <input type="hidden" name="back" value="/">
+                            <button class="btn danger small" type="submit">Отменить запись</button>
+                        </form>
+                    {{else}}
+                        <form class="inline" method="POST" action="/concerts/{{.ID}}/join">
+                            <input type="hidden" name="back" value="/">
+                            <button class="btn" type="submit">Иду</button>
+                        </form>
+                    {{end}}
+                    </div>
+                {{else}}
+                    <p class="meta"><a href="/login">Войдите</a>, чтобы записаться.</p>
+                {{end}}
+            </div>
+        {{else}}
+            <p class="empty">Концертов пока нет.</p>
+        {{end}}
+    </main>
 </body>
 </html>

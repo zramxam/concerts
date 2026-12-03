@@ -2,33 +2,42 @@
 <html lang="ru">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Мои концерты</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <p>
-        Вы вошли как <b>{{.User.Login}}</b>
-        | <a href="/">Афиша</a>
-        | <a href="/logout">Выйти</a>
-    </p>
-
-    <h1>Мои концерты</h1>
-
-    {{/* Внутри range точка - это один концерт */}}
-    {{range .Concerts}}
-        <div>
-            <h2>{{.Title}}</h2>
-            <p>{{.ArtistName}} ({{.Genre}})</p>
-            <p>{{.Venue}}, {{.Date}}</p>
-
-            {{/* Скрытое поле back говорит Go, куда вернуть пользователя после отмены:
-                 на эту же страницу, а не на главную. */}}
-            <form method="POST" action="/concerts/{{.ID}}/leave">
-                <input type="hidden" name="back" value="/my">
-                <button type="submit">Отменить запись</button>
-            </form>
+    <header class="topbar">
+        <div class="container">
+            <a class="brand" href="/">Афиша концертов</a>
+            <nav>
+                <span class="user">{{.User.Login}} ({{.User.Role}})</span>
+                <a href="/">Афиша</a>
+                <a href="/logout">Выйти</a>
+            </nav>
         </div>
-    {{else}}
-        <p>Вы пока никуда не записаны. Загляните в <a href="/">афишу</a>.</p>
-    {{end}}
+    </header>
+
+    <main class="container content">
+        <h1>Мои концерты</h1>
+
+        {{range .Concerts}}
+            <div class="panel">
+                <h2>{{.Title}}</h2>
+                <p class="meta">{{.ArtistName}} ({{.Genre}})</p>
+                <p>{{.Venue}}, {{.Date}}</p>
+
+                <div class="actions">
+                    {{/* Скрытое поле back возвращает пользователя на эту же страницу после отмены */}}
+                    <form class="inline" method="POST" action="/concerts/{{.ID}}/leave">
+                        <input type="hidden" name="back" value="/my">
+                        <button class="btn danger small" type="submit">Отменить запись</button>
+                    </form>
+                </div>
+            </div>
+        {{else}}
+            <p class="empty">Вы пока никуда не записаны. Загляните в <a href="/">афишу</a>.</p>
+        {{end}}
+    </main>
 </body>
 </html>

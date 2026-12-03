@@ -2,52 +2,62 @@
 <html lang="ru">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Админка: артисты</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <p>
-        Администратор: <b>{{.User.Login}}</b>
-        | <a href="/">На главную</a>
-        | <a href="/admin/concerts">Концерты</a>
-        | <a href="/logout">Выйти</a>
-    </p>
+    <header class="topbar">
+        <div class="container">
+            <a class="brand" href="/admin/artists">Админка</a>
+            <nav>
+                <span class="user">{{.User.Login}}</span>
+                <a href="/admin/artists">Артисты</a>
+                <a href="/admin/concerts">Концерты</a>
+                <a href="/">На главную</a>
+                <a href="/logout">Выйти</a>
+            </nav>
+        </div>
+    </header>
 
-    <h1>Артисты</h1>
+    <main class="container content">
+        <h1>Артисты</h1>
 
-    <p><a href="/admin/artists/new">+ Добавить артиста</a></p>
+        <div class="toolbar">
+            <a class="btn" href="/admin/artists/new">+ Добавить артиста</a>
+        </div>
 
-    <table border="1" cellpadding="6">
-        <tr>
-            <th>ID</th>
-            <th>Имя</th>
-            <th>Жанр</th>
-            <th>Действия</th>
-        </tr>
+        <div class="panel flush">
+            <div class="table-wrap">
+                <table class="table">
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя</th>
+                        <th>Жанр</th>
+                        <th>Действия</th>
+                    </tr>
 
-        {{/* Для каждого артиста выводим одну строку таблицы. Внутри range точка - это один артист. */}}
-        {{range .Artists}}
-        <tr>
-            <td>{{.ID}}</td>
-            <td>{{.Name}}</td>
-            <td>{{.Genre}}</td>
-            <td>
-                <a href="/admin/artists/{{.ID}}/edit">Изменить</a>
-
-                {{/* Удаление - это форма с кнопкой, чтобы отправился именно POST-запрос.
-                     onsubmit со словом confirm покажет окно подтверждения;
-                     если нажать "Отмена", форма не отправится. */}}
-                <form method="POST" action="/admin/artists/{{.ID}}/delete"
-                      style="display: inline;"
-                      onsubmit="return confirm('Удалить артиста вместе со всеми его концертами?')">
-                    <button type="submit">Удалить</button>
-                </form>
-            </td>
-        </tr>
-        {{else}}
-        <tr>
-            <td colspan="4">Артистов пока нет.</td>
-        </tr>
-        {{end}}
-    </table>
+                    {{range .Artists}}
+                    <tr>
+                        <td>{{.ID}}</td>
+                        <td>{{.Name}}</td>
+                        <td>{{.Genre}}</td>
+                        <td class="actions-cell">
+                            <a class="btn small" href="/admin/artists/{{.ID}}/edit">Изменить</a>
+                            <form class="inline" method="POST" action="/admin/artists/{{.ID}}/delete"
+                                  onsubmit="return confirm('Удалить артиста вместе со всеми его концертами?')">
+                                <button class="btn danger small" type="submit">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="4" class="empty">Артистов пока нет.</td>
+                    </tr>
+                    {{end}}
+                </table>
+            </div>
+        </div>
+    </main>
 </body>
 </html>

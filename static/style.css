@@ -1,0 +1,283 @@
+/* ===== Цвета и размеры =====
+   Переменные CSS - это как local-константы в начале Lua-файла:
+   значение пишется один раз, а дальше используется через var(имя).
+   Чтобы поменять палитру, ширину или отступы всего сайта, достаточно править этот блок. */
+:root {
+    /* Страница и панели */
+    --bg: #f4ecdf;            /* фон страницы: тёплый кремовый */
+    --panel: #fffaf1;         /* фон панелей: чуть светлее фона */
+    --border: #d9c9ae;        /* рамки: песочные */
+    --text: #2b2230;          /* основной текст: тёмный со сливовым оттенком */
+    --muted: #7a6a73;         /* второстепенный текст */
+
+    /* Верхняя полоса */
+    --topbar: #3a1f45;        /* фон полосы: глубокий сливовый */
+    --topbar-text: #fff3dc;   /* пункты меню: кремовые */
+    --topbar-brand: #f2b84b;  /* название сайта: янтарное */
+    --topbar-muted: #cbb6d6;  /* имя пользователя в меню: светлая сирень */
+
+    /* Основной акцент: кнопки, ссылки, плашка статуса */
+    --accent: #1d6f6c;        /* тёмная бирюза */
+    --accent-hover: #155a57;  /* она же при наведении */
+    --accent-soft: #dff0ec;   /* бледно-бирюзовый фон плашки */
+    --accent-soft-border: #a9d4cc;
+
+    /* Опасные действия и ошибки */
+    --danger: #a8322d;        /* кирпично-красный */
+    --danger-hover: #862621;
+    --danger-soft: #fbe3df;   /* бледно-розовый фон сообщения об ошибке */
+    --danger-soft-border: #e8aaa2;
+
+    /* Шапка таблиц */
+    --table-head: #efe2cb;
+
+    /* Размеры */
+    --space: 4px;             /* основной отступ: используется почти везде */
+    --space-s: 2px;           /* малый отступ: для мелких элементов */
+    --page-width: 1100px;     /* максимальная ширина страницы */
+}
+
+/* ===== Основа страницы ===== */
+body {
+    margin: 0;                /* убираем стандартный отступ браузера */
+    background: var(--bg);
+    color: var(--text);
+    /* Arial есть на Windows, Mac и Linux, поэтому на любом компьютере страница выглядит одинаково.
+       Если в системе нет Arial, браузер возьмёт любой другой шрифт без засечек (sans-serif). */
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;         /* высота строки: текст не слипается */
+}
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+
+h1 { font-size: 24px; margin: 0 0 var(--space); }
+h2 { font-size: 19px; margin: 0 0 var(--space-s); }
+
+/* ===== Контейнер: центрирует содержимое колонкой =====
+   max-width ограничивает ширину, margin: 0 auto ставит колонку по центру. */
+.container {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding-left: var(--space);
+    padding-right: var(--space);
+}
+
+/* Отступы основного содержимого сверху и снизу */
+.content {
+    padding-top: var(--space);
+    padding-bottom: var(--space);
+}
+
+/* ===== Верхняя полоса ===== */
+.topbar {
+    background: var(--topbar);
+}
+
+/* Внутри полосы: название слева, меню справа.
+   flex раскладывает элементы в ряд, space-between разводит их по краям,
+   flex-wrap позволяет перенести меню на новую строку на узком экране. */
+.topbar .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space);
+    padding-top: var(--space);
+    padding-bottom: var(--space);
+}
+
+.topbar a {
+    color: var(--topbar-text);
+    text-decoration: none;    /* убираем подчёркивание */
+}
+.topbar a:hover {
+    color: var(--topbar-text);
+    text-decoration: underline;
+}
+
+/* Название сайта выделено янтарным цветом.
+   Селектор .topbar a.brand сильнее, чем просто .topbar a, поэтому цвет перебивает кремовый. */
+.topbar a.brand {
+    color: var(--topbar-brand);
+    font-weight: 700;
+    font-size: 18px;
+}
+
+/* Пункты меню отделены друг от друга небольшим отступом слева */
+.topbar nav a,
+.topbar nav .user {
+    margin-left: var(--space);
+    padding: var(--space-s) var(--space);
+}
+
+.topbar .user {
+    color: var(--topbar-muted);
+}
+
+/* ===== Панели: светлые прямоугольники с рамкой ===== */
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: var(--space);
+    margin-bottom: var(--space);
+}
+
+.panel p {
+    margin: var(--space-s) 0;
+}
+
+/* Панель без внутренних отступов (для таблиц, чтобы таблица была вплотную к рамке) */
+.panel.flush {
+    padding: 0;
+}
+
+/* Серый второстепенный текст */
+.meta {
+    color: var(--muted);
+    margin: 0;
+}
+
+.empty {
+    color: var(--muted);
+}
+
+/* Строка с кнопками под текстом панели */
+.actions {
+    margin-top: var(--space);
+}
+
+/* Небольшая плашка "Вы идёте" */
+.status {
+    display: inline-block;
+    padding: var(--space-s) var(--space);
+    margin-right: var(--space);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-border);
+    color: var(--accent);
+    font-size: 14px;
+}
+
+/* ===== Кнопки =====
+   Класс btn работает и для <button>, и для ссылки <a>, чтобы выглядели одинаково. */
+.btn {
+    display: inline-block;
+    padding: var(--space) calc(var(--space) * 2);  /* calc считает: 4px * 2 = 8px по бокам */
+    font: inherit;            /* берём шрифт страницы (у кнопок по умолчанию свой) */
+    font-size: 15px;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 0;         /* прямые углы */
+}
+.btn:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #ffffff;
+}
+
+/* Красная кнопка. Пишется вместе с btn: class="btn danger" */
+.btn.danger {
+    background: var(--danger);
+    border-color: var(--danger);
+}
+.btn.danger:hover {
+    background: var(--danger-hover);
+    border-color: var(--danger-hover);
+}
+
+/* Уменьшенная кнопка для таблиц */
+.btn.small {
+    padding: var(--space-s) var(--space);
+    font-size: 14px;
+}
+
+/* Форма-кнопка в одной строке с другими элементами (для "Удалить" в таблице) */
+form.inline {
+    display: inline;
+}
+
+/* ===== Формы ===== */
+.form-panel {
+    max-width: 480px;
+}
+
+.field {
+    margin-bottom: var(--space);
+}
+
+.field label {
+    display: block;           /* подпись на своей строке над полем */
+    font-weight: 600;
+    margin-bottom: var(--space-s);
+}
+
+/* Одинаковый вид для всех полей ввода.
+   box-sizing: border-box считает ширину вместе с рамкой и отступами,
+   иначе поле с width: 100% вылезло бы за панель. */
+input[type="text"],
+input[type="password"],
+input[type="date"],
+select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--space);
+    font: inherit;
+    color: var(--text);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 0;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+}
+
+/* Сообщение об ошибке */
+.error {
+    background: var(--danger-soft);
+    border: 1px solid var(--danger-soft-border);
+    color: var(--danger);
+    padding: var(--space);
+    margin-bottom: var(--space);
+}
+
+/* ===== Таблицы админки ===== */
+.table-wrap {
+    overflow-x: auto;         /* на узком экране таблица прокручивается, а не ломает страницу */
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse; /* соседние рамки сливаются в одну линию */
+}
+
+.table th,
+.table td {
+    text-align: left;
+    padding: var(--space);
+    border-bottom: 1px solid var(--border);
+}
+
+.table th {
+    background: var(--table-head);
+    font-size: 14px;
+}
+
+.table tr:last-child td {
+    border-bottom: none;      /* у последней строки нижняя линия не нужна: там рамка панели */
+}
+
+.table .actions-cell {
+    white-space: nowrap;      /* кнопки не переносятся на вторую строку */
+}
+
+/* Строка над таблицей с кнопкой "Добавить" */
+.toolbar {
+    margin-bottom: var(--space);
+}

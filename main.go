@@ -20,6 +20,11 @@ type IndexPage struct {
 
 func main() {
 	initDB()
+	// Отдаём файлы из папки static по адресам /static/...
+	// FileServer сам читает файл с диска, а StripPrefix отрезает "/static/" от адреса:
+	// запрос /static/style.css превращается в поиск файла style.css внутри папки static.
+	// Это как string.gsub(path, "^/static/", "") в Lua перед чтением файла.
+	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	// Главная страница.
 	http.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {

@@ -2,45 +2,63 @@
 <html lang="ru">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{.Title}}</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <h1>{{.Title}}</h1>
+    <header class="topbar">
+        <div class="container">
+            <a class="brand" href="/admin/artists">Админка</a>
+            <nav>
+                <a href="/admin/artists">Артисты</a>
+                <a href="/admin/concerts">Концерты</a>
+                <a href="/">На главную</a>
+                <a href="/logout">Выйти</a>
+            </nav>
+        </div>
+    </header>
 
-    {{if .Error}}
-        <p style="color: red;">{{.Error}}</p>
-    {{end}}
+    <main class="container content">
+        <div class="panel form-panel">
+            <h1>{{.Title}}</h1>
 
-    {{/* Без артистов концерт создать нельзя, поэтому вместо формы показываем подсказку */}}
-    {{if .Artists}}
-    <form method="POST" action="{{.Action}}">
-        <p><label>Название: <input type="text" name="title" value="{{.Concert.Title}}"></label></p>
-        <p><label>Место: <input type="text" name="venue" value="{{.Concert.Venue}}"></label></p>
+            {{if .Error}}
+                <div class="error">{{.Error}}</div>
+            {{end}}
 
-        {{/* type="date" рисует календарь и отправляет дату как 2026-12-20 */}}
-        <p><label>Дата: <input type="date" name="date" value="{{.Concert.Date}}"></label></p>
-
-        <p>
-            <label>Артист:
-                {{/* Имя name="artist_id" - то самое, которое читает r.FormValue в Go */}}
-                <select name="artist_id">
-                    {{/* Для каждого артиста создаём пункт списка. Внутри range точка - это артист,
-                         а знак $ означает "данные верхнего уровня" (всю форму целиком).
-                         Через него мы достаём $.Concert.ArtistID, то есть артиста, выбранного у концерта.
-                         Если id совпал, добавляем слово selected, и пункт будет выбран заранее. */}}
-                    {{range .Artists}}
-                        <option value="{{.ID}}" {{if eq .ID $.Concert.ArtistID}}selected{{end}}>{{.Name}}</option>
-                    {{end}}
-                </select>
-            </label>
-        </p>
-
-        <button type="submit">Сохранить</button>
-    </form>
-    {{else}}
-        <p>Сначала <a href="/admin/artists/new">добавьте хотя бы одного артиста</a>.</p>
-    {{end}}
-
-    <p><a href="/admin/concerts">Назад к списку</a></p>
+            {{/* Без артистов концерт создать нельзя, поэтому вместо формы показываем подсказку */}}
+            {{if .Artists}}
+            <form method="POST" action="{{.Action}}">
+                <div class="field">
+                    <label for="title">Название</label>
+                    <input type="text" id="title" name="title" value="{{.Concert.Title}}">
+                </div>
+                <div class="field">
+                    <label for="venue">Место</label>
+                    <input type="text" id="venue" name="venue" value="{{.Concert.Venue}}">
+                </div>
+                <div class="field">
+                    <label for="date">Дата</label>
+                    <input type="date" id="date" name="date" value="{{.Concert.Date}}">
+                </div>
+                <div class="field">
+                    <label for="artist_id">Артист</label>
+                    <select id="artist_id" name="artist_id">
+                        {{/* Внутри range точка - артист, а $ - данные формы целиком.
+                             Если id артиста совпал с id артиста концерта, пункт выбран заранее. */}}
+                        {{range .Artists}}
+                            <option value="{{.ID}}" {{if eq .ID $.Concert.ArtistID}}selected{{end}}>{{.Name}}</option>
+                        {{end}}
+                    </select>
+                </div>
+                <button class="btn" type="submit">Сохранить</button>
+                <a class="btn danger" href="/admin/concerts">Отмена</a>
+            </form>
+            {{else}}
+                <p>Сначала <a href="/admin/artists/new">добавьте хотя бы одного артиста</a>.</p>
+            {{end}}
+        </div>
+    </main>
 </body>
 </html>
