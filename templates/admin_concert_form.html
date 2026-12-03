@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>{{.Title}}</title>
+</head>
+<body>
+    <h1>{{.Title}}</h1>
+
+    {{if .Error}}
+        <p style="color: red;">{{.Error}}</p>
+    {{end}}
+
+    {{/* Без артистов концерт создать нельзя, поэтому вместо формы показываем подсказку */}}
+    {{if .Artists}}
+    <form method="POST" action="{{.Action}}">
+        <p><label>Название: <input type="text" name="title" value="{{.Concert.Title}}"></label></p>
+        <p><label>Место: <input type="text" name="venue" value="{{.Concert.Venue}}"></label></p>
+
+        {{/* type="date" рисует календарь и отправляет дату как 2026-12-20 */}}
+        <p><label>Дата: <input type="date" name="date" value="{{.Concert.Date}}"></label></p>
+
+        <p>
+            <label>Артист:
+                {{/* Имя name="artist_id" - то самое, которое читает r.FormValue в Go */}}
+                <select name="artist_id">
+                    {{/* Для каждого артиста создаём пункт списка. Внутри range точка - это артист,
+                         а знак $ означает "данные верхнего уровня" (всю форму целиком).
+                         Через него мы достаём $.Concert.ArtistID, то есть артиста, выбранного у концерта.
+                         Если id совпал, добавляем слово selected, и пункт будет выбран заранее. */}}
+                    {{range .Artists}}
+                        <option value="{{.ID}}" {{if eq .ID $.Concert.ArtistID}}selected{{end}}>{{.Name}}</option>
+                    {{end}}
+                </select>
+            </label>
+        </p>
+
+        <button type="submit">Сохранить</button>
+    </form>
+    {{else}}
+        <p>Сначала <a href="/admin/artists/new">добавьте хотя бы одного артиста</a>.</p>
+    {{end}}
+
+    <p><a href="/admin/concerts">Назад к списку</a></p>
+</body>
+</html>

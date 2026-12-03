@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Админка: концерты</title>
+</head>
+<body>
+    <p>
+        Администратор: <b>{{.User.Login}}</b>
+        | <a href="/">На главную</a>
+        | <a href="/admin/artists">Артисты</a>
+        | <a href="/logout">Выйти</a>
+    </p>
+
+    <h1>Концерты</h1>
+
+    <p><a href="/admin/concerts/new">+ Добавить концерт</a></p>
+
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Артист</th>
+            <th>Место</th>
+            <th>Дата</th>
+            <th>Действия</th>
+        </tr>
+
+        {{/* Одна строка таблицы на каждый концерт. Внутри range точка - это один концерт. */}}
+        {{range .Concerts}}
+        <tr>
+            <td>{{.ID}}</td>
+            <td>{{.Title}}</td>
+            <td>{{.ArtistName}}</td>
+            <td>{{.Venue}}</td>
+            <td>{{.Date}}</td>
+            <td>
+                <a href="/admin/concerts/{{.ID}}/edit">Изменить</a>
+
+                {{/* Удаление через форму, чтобы ушёл POST. Окно confirm спрашивает подтверждение. */}}
+                <form method="POST" action="/admin/concerts/{{.ID}}/delete"
+                      style="display: inline;"
+                      onsubmit="return confirm('Удалить концерт?')">
+                    <button type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        {{else}}
+        <tr>
+            <td colspan="6">Концертов пока нет.</td>
+        </tr>
+        {{end}}
+    </table>
+</body>
+</html>

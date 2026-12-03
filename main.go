@@ -59,6 +59,13 @@ func main() {
 	http.HandleFunc("GET /admin/artists/{id}/edit", adminOnly(adminArtistEditPage))
 	http.HandleFunc("POST /admin/artists/{id}", adminOnly(adminArtistUpdate))
 	http.HandleFunc("POST /admin/artists/{id}/delete", adminOnly(adminArtistDelete))
+	// Админка концертов. Всё так же обёрнуто в adminOnly.
+	http.HandleFunc("GET /admin/concerts", adminOnly(adminConcertsPage))
+	http.HandleFunc("GET /admin/concerts/new", adminOnly(adminConcertNewPage))
+	http.HandleFunc("POST /admin/concerts", adminOnly(adminConcertCreate))
+	http.HandleFunc("GET /admin/concerts/{id}/edit", adminOnly(adminConcertEditPage))
+	http.HandleFunc("POST /admin/concerts/{id}", adminOnly(adminConcertUpdate))
+	http.HandleFunc("POST /admin/concerts/{id}/delete", adminOnly(adminConcertDelete))
 
 	log.Println("Сервер запущен на http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))

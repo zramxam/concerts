@@ -11,7 +11,8 @@ import (
 // Она принимает функцию-обработчик и возвращает новую функцию,
 // которая сначала проверяет права, а потом (если всё хорошо) вызывает исходную.
 // В Lua это привычный приём: функция, которая принимает функцию и возвращает функцию:
-//   function adminOnly(next) return function(w, r) ... next(w, r) end end
+//
+//	function adminOnly(next) return function(w, r) ... next(w, r) end end
 func adminOnly(next http.HandlerFunc) http.HandlerFunc {
 	// Возвращаем новую функцию. Она "помнит" переменную next (это замыкание, как в Lua).
 	return func(w http.ResponseWriter, r *http.Request) {
