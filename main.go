@@ -7,6 +7,8 @@ import (
 )
 
 func main() {
+	initDB()
+
 	http.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Афиша концертов")
 	})
