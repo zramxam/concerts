@@ -5,10 +5,10 @@
     <title>Афиша концертов</title>
 </head>
 <body>
-    {{/* Если User равен nil (гость), условие ложно. Как в Lua, где nil считается ложью. */}}
     <p>
-{{if .User}}
+    {{if .User}}
         Вы вошли как <b>{{.User.Login}}</b> ({{.User.Role}})
+        | <a href="/my">Мои концерты</a>
         {{if eq .User.Role "admin"}}| <a href="/admin/artists">Админка</a>{{end}}
         | <a href="/logout">Выйти</a>
     {{else}}
@@ -18,12 +18,32 @@
 
     <h1>Афиша концертов</h1>
 
-    {{/* Данные теперь содержат два поля (User и Concerts), поэтому перебираем только .Concerts */}}
     {{range .Concerts}}
         <div>
             <h2>{{.Title}}</h2>
             <p>{{.ArtistName}} ({{.Genre}})</p>
             <p>{{.Venue}}, {{.Date}}</p>
+
+            {{/* Внутри range точка - это концерт, поэтому данные верхнего уровня
+                 (User и Registered) берём через $, как в форме концерта. */}}
+            {{if $.User}}
+                {{/* index достаёт значение из map по ключу: это Registered[.ID].
+                     Если ключа нет, вернётся false, то есть "не записан". */}}
+                {{if index $.Registered .ID}}
+                    <p>Вы идёте на этот концерт.</p>
+                    <form method="POST" action="/concerts/{{.ID}}/leave">
+                        <input type="hidden" name="back" value="/">
+                        <button type="submit">Отменить запись</button>
+                    </form>
+                {{else}}
+                    <form method="POST" action="/concerts/{{.ID}}/join">
+                        <input type="hidden" name="back" value="/">
+                        <button type="submit">Иду</button>
+                    </form>
+                {{end}}
+            {{else}}
+                <p><a href="/login">Войдите</a>, чтобы записаться.</p>
+            {{end}}
         </div>
     {{else}}
         <p>Концертов пока нет.</p>

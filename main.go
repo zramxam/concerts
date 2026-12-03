@@ -6,17 +6,16 @@ import (
 	"net/http"
 )
 
-// ParseGlob загружает сразу все файлы по маске: templates/*.html
-// (то есть index.html, login.html и register.html).
-// Каждый шаблон получает имя по имени файла, например "login.html".
-// Переменная tmpl теперь хранит "набор" шаблонов, а не один.
+// Загружаем сразу все шаблоны из папки templates.
 var tmpl = template.Must(template.ParseGlob("templates/*.html"))
 
-// IndexPage - всё, что нужно главной странице: кто смотрит и что показывать.
-// В шаблоне мы обращаемся к этим полям как .User и .Concerts.
+// IndexPage - всё, что нужно главной странице.
+// Registered - "множество" id концертов, на которые записан пользователь.
+// Для гостя оно будет пустым.
 type IndexPage struct {
-	User     *User
-	Concerts []Concert
+	User       *User
+	Concerts   []Concert
+	Registered map[int]bool
 }
 
 func main() {
@@ -31,35 +30,53 @@ func main() {
 			return
 		}
 
-		// Собираем данные для страницы. currentUser(r) вернёт пользователя или nil для гостя.
-		page := IndexPage{
-			User:     currentUser(r),
-			Concerts: concerts,
+		user := currentUser(r)
+
+		// Для гостя оставляем пустую map, для вошедшего заполняем из базы.
+		// Здесь = (а не :=), потому что обе переменные уже объявлены выше.
+		registered := map[int]bool{}
+		if user != nil {
+			registered, err = getRegisteredSet(user.ID)
+			if err != nil {
+				http.Error(w, "Ошибка базы данных", http.StatusInternalServerError)
+				log.Println(err)
+				return
+			}
 		}
 
-		// ExecuteTemplate выбирает шаблон по имени из набора.
+		page := IndexPage{
+			User:       user,
+			Concerts:   concerts,
+			Registered: registered,
+		}
+
 		err = tmpl.ExecuteTemplate(w, "index.html", page)
 		if err != nil {
 			log.Println(err)
 		}
 	})
 
-	// Регистрация и вход. Для каждого адреса по два обработчика:
-	// GET показывает форму, POST принимает отправленные данные.
+	// Регистрация и вход.
 	http.HandleFunc("GET /register", registerPage)
 	http.HandleFunc("POST /register", registerSubmit)
 	http.HandleFunc("GET /login", loginPage)
 	http.HandleFunc("POST /login", loginSubmit)
 	http.HandleFunc("GET /logout", logout)
-	// Админка: каждый обработчик обёрнут в adminOnly,
-	// поэтому сначала проверяется роль, и только потом выполняется сам обработчик.
+
+	// Механизм "Иду на концерт": доступен любому вошедшему пользователю (loginOnly).
+	http.HandleFunc("GET /my", loginOnly(myConcertsPage))
+	http.HandleFunc("POST /concerts/{id}/join", loginOnly(joinConcert))
+	http.HandleFunc("POST /concerts/{id}/leave", loginOnly(leaveConcert))
+
+	// Админка артистов (только для админа).
 	http.HandleFunc("GET /admin/artists", adminOnly(adminArtistsPage))
 	http.HandleFunc("GET /admin/artists/new", adminOnly(adminArtistNewPage))
 	http.HandleFunc("POST /admin/artists", adminOnly(adminArtistCreate))
 	http.HandleFunc("GET /admin/artists/{id}/edit", adminOnly(adminArtistEditPage))
 	http.HandleFunc("POST /admin/artists/{id}", adminOnly(adminArtistUpdate))
 	http.HandleFunc("POST /admin/artists/{id}/delete", adminOnly(adminArtistDelete))
-	// Админка концертов. Всё так же обёрнуто в adminOnly.
+
+	// Админка концертов (только для админа).
 	http.HandleFunc("GET /admin/concerts", adminOnly(adminConcertsPage))
 	http.HandleFunc("GET /admin/concerts/new", adminOnly(adminConcertNewPage))
 	http.HandleFunc("POST /admin/concerts", adminOnly(adminConcertCreate))

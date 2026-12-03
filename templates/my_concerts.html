@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Мои концерты</title>
+</head>
+<body>
+    <p>
+        Вы вошли как <b>{{.User.Login}}</b>
+        | <a href="/">Афиша</a>
+        | <a href="/logout">Выйти</a>
+    </p>
+
+    <h1>Мои концерты</h1>
+
+    {{/* Внутри range точка - это один концерт */}}
+    {{range .Concerts}}
+        <div>
+            <h2>{{.Title}}</h2>
+            <p>{{.ArtistName}} ({{.Genre}})</p>
+            <p>{{.Venue}}, {{.Date}}</p>
+
+            {{/* Скрытое поле back говорит Go, куда вернуть пользователя после отмены:
+                 на эту же страницу, а не на главную. */}}
+            <form method="POST" action="/concerts/{{.ID}}/leave">
+                <input type="hidden" name="back" value="/my">
+                <button type="submit">Отменить запись</button>
+            </form>
+        </div>
+    {{else}}
+        <p>Вы пока никуда не записаны. Загляните в <a href="/">афишу</a>.</p>
+    {{end}}
+</body>
+</html>
