@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Регистрация</title>
+</head>
+<body>
+    <h1>Регистрация</h1>
+
+    {{/* Блок с ошибкой показывается, только если пришёл непустой текст */}}
+    {{if .}}
+        <p style="color: red;">{{.}}</p>
+    {{end}}
+
+    <!-- method="POST": данные уйдут в теле запроса, а не в адресной строке.
+         action="/register": куда отправить (туда, где у нас POST-обработчик). -->
+    <form method="POST" action="/register">
+        <!-- Имена полей (login и password) используются в Go через r.FormValue -->
+        <p><label>Логин: <input type="text" name="login"></label></p>
+        <p><label>Пароль: <input type="password" name="password"></label></p>
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+
+    <p><a href="/login">Уже есть аккаунт? Войти</a></p>
+    <p><a href="/">На главную</a></p>
+</body>
+</html>

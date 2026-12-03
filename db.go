@@ -53,6 +53,7 @@ func initDB() {
 
 	log.Println("База данных готова")
 	seedData()
+	ensureAdmin()
 }
 
 func seedData() {
@@ -83,4 +84,27 @@ func seedData() {
 	}
 
 	log.Println("Тестовые данные добавлены")
+}
+
+// ensureAdmin создаёт администратора, если в базе нет ни одного.
+// Логин и пароль: admin / admin (для учебного проекта этого достаточно).
+func ensureAdmin() {
+	// Считаем, сколько в базе администраторов.
+	var count int
+	err := db.QueryRow("SELECT COUNT(*) FROM users WHERE role = 'admin'").Scan(&count)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Если хотя бы один есть, ничего не делаем.
+	if count > 0 {
+		return
+	}
+
+	_, err = db.Exec("INSERT INTO users (login, password, role) VALUES ('admin', 'admin', 'admin')")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Println("Создан администратор: admin / admin")
 }

@@ -5,9 +5,20 @@
     <title>Афиша концертов</title>
 </head>
 <body>
+    {{/* Если User равен nil (гость), условие ложно. Как в Lua, где nil считается ложью. */}}
+    <p>
+    {{if .User}}
+        Вы вошли как <b>{{.User.Login}}</b> ({{.User.Role}})
+        | <a href="/logout">Выйти</a>
+    {{else}}
+        <a href="/login">Войти</a> | <a href="/register">Регистрация</a>
+    {{end}}
+    </p>
+
     <h1>Афиша концертов</h1>
 
-    {{range .}}
+    {{/* Данные теперь содержат два поля (User и Concerts), поэтому перебираем только .Concerts */}}
+    {{range .Concerts}}
         <div>
             <h2>{{.Title}}</h2>
             <p>{{.ArtistName}} ({{.Genre}})</p>
