@@ -7,8 +7,9 @@
 <body>
     {{/* Если User равен nil (гость), условие ложно. Как в Lua, где nil считается ложью. */}}
     <p>
-    {{if .User}}
+{{if .User}}
         Вы вошли как <b>{{.User.Login}}</b> ({{.User.Role}})
+        {{if eq .User.Role "admin"}}| <a href="/admin/artists">Админка</a>{{end}}
         | <a href="/logout">Выйти</a>
     {{else}}
         <a href="/login">Войти</a> | <a href="/register">Регистрация</a>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>{{.Title}}</title>
+</head>
+<body>
+    <h1>{{.Title}}</h1>
+
+    {{/* Блок ошибки виден, только если .Error не пустая строка */}}
+    {{if .Error}}
+        <p style="color: red;">{{.Error}}</p>
+    {{end}}
+
+    {{/* Куда отправлять форму, зависит от того, создаём мы артиста или правим: это значение приходит из Go */}}
+    <form method="POST" action="{{.Action}}">
+        {{/* value подставляет текущие данные в поле. При создании они пустые. */}}
+        <p><label>Имя: <input type="text" name="name" value="{{.Artist.Name}}"></label></p>
+        <p><label>Жанр: <input type="text" name="genre" value="{{.Artist.Genre}}"></label></p>
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <p><a href="/admin/artists">Назад к списку</a></p>
+</body>
+</html>

@@ -51,6 +51,14 @@ func main() {
 	http.HandleFunc("GET /login", loginPage)
 	http.HandleFunc("POST /login", loginSubmit)
 	http.HandleFunc("GET /logout", logout)
+	// Админка: каждый обработчик обёрнут в adminOnly,
+	// поэтому сначала проверяется роль, и только потом выполняется сам обработчик.
+	http.HandleFunc("GET /admin/artists", adminOnly(adminArtistsPage))
+	http.HandleFunc("GET /admin/artists/new", adminOnly(adminArtistNewPage))
+	http.HandleFunc("POST /admin/artists", adminOnly(adminArtistCreate))
+	http.HandleFunc("GET /admin/artists/{id}/edit", adminOnly(adminArtistEditPage))
+	http.HandleFunc("POST /admin/artists/{id}", adminOnly(adminArtistUpdate))
+	http.HandleFunc("POST /admin/artists/{id}/delete", adminOnly(adminArtistDelete))
 
 	log.Println("Сервер запущен на http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
