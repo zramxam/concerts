@@ -52,4 +52,35 @@ func initDB() {
 	}
 
 	log.Println("База данных готова")
+	seedData()
+}
+
+func seedData() {
+	var count int // количество артистов в бд
+	err := db.QueryRow("SELECT COUNT(*) FROM artists").Scan(&count)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	if count > 0 {
+		return
+	}
+
+	_, err = db.Exec(`
+	INSERT INTO artists (name, genre) VALUES
+		('Северный ветер', 'Рок'),
+		('Нейтрино', 'Электроника'),
+		('Ночной трамвай', 'Джаз');
+
+	INSERT INTO concerts (artist_id, title, venue, date) VALUES
+		(1, 'Зимний тур', 'Клуб Арена', '2026-12-20'),
+		(2, 'Новогодний сет', 'Дом культуры', '2026-12-31'),
+		(3, 'Джазовый вечер', 'Кафе Метроном', '2027-01-15'),
+		(1, 'Акустика при свечах', 'Театр на набережной', '2027-02-14');
+	`)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Println("Тестовые данные добавлены")
 }
