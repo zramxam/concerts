@@ -28,7 +28,6 @@
                 <p>{{.Venue}}, {{.Date}}</p>
 
                 <div class="actions">
-                    {{/* Скрытое поле back возвращает пользователя на эту же страницу после отмены */}}
                     <form class="inline" method="POST" action="/concerts/{{.ID}}/leave">
                         <input type="hidden" name="back" value="/my">
                         <button class="btn danger small" type="submit">Отменить запись</button>

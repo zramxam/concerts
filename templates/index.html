@@ -33,7 +33,6 @@
                 <p class="meta">{{.ArtistName}} ({{.Genre}})</p>
                 <p>{{.Venue}}, {{.Date}}</p>
 
-                {{/* Внутри range точка - это концерт, поэтому данные верхнего уровня берём через $ */}}
                 {{if $.User}}
                     <div class="actions">
                     {{if index $.Registered .ID}}

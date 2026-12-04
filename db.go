@@ -3,7 +3,6 @@ package main
 import (
 	"database/sql"
 	"log"
-
 	_ "modernc.org/sqlite"
 )
 
@@ -57,7 +56,7 @@ func initDB() {
 }
 
 func seedData() {
-	var count int // количество артистов в бд
+	var count int
 	err := db.QueryRow("SELECT COUNT(*) FROM artists").Scan(&count)
 	if err != nil {
 		log.Fatal(err)
@@ -86,17 +85,13 @@ func seedData() {
 	log.Println("Тестовые данные добавлены")
 }
 
-// ensureAdmin создаёт администратора, если в базе нет ни одного.
-// Логин и пароль: admin / admin (для учебного проекта этого достаточно).
 func ensureAdmin() {
-	// Считаем, сколько в базе администраторов.
 	var count int
 	err := db.QueryRow("SELECT COUNT(*) FROM users WHERE role = 'admin'").Scan(&count)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	// Если хотя бы один есть, ничего не делаем.
 	if count > 0 {
 		return
 	}
@@ -106,5 +101,5 @@ func ensureAdmin() {
 		log.Fatal(err)
 	}
 
-	log.Println("Создан администратор: admin / admin")
+	log.Println("Создан администратор")
 }

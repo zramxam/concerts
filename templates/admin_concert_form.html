@@ -27,7 +27,6 @@
                 <div class="error">{{.Error}}</div>
             {{end}}
 
-            {{/* Без артистов концерт создать нельзя, поэтому вместо формы показываем подсказку */}}
             {{if .Artists}}
             <form method="POST" action="{{.Action}}">
                 <div class="field">
@@ -45,8 +44,6 @@
                 <div class="field">
                     <label for="artist_id">Артист</label>
                     <select id="artist_id" name="artist_id">
-                        {{/* Внутри range точка - артист, а $ - данные формы целиком.
-                             Если id артиста совпал с id артиста концерта, пункт выбран заранее. */}}
                         {{range .Artists}}
                             <option value="{{.ID}}" {{if eq .ID $.Concert.ArtistID}}selected{{end}}>{{.Name}}</option>
                         {{end}}
